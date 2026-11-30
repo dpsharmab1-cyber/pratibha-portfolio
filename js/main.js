@@ -84,7 +84,6 @@
       .add(pzIntro($('.hero .pz')), 0)
       .from('.hero .deco, .hero__beads', { scale: 0, opacity: 0, duration: 1.4, stagger: .08, ease: 'back.out(2)' }, .8)
       .from('.hero__marquee', { yPercent: 100, duration: 1.4 }, .6)
-      .from('.nav__pill, .nav__contact, .nav__burger', { y: -30, opacity: 0, duration: 1.2, stagger: .08, clearProps: 'transform,opacity' }, .9);
   }
 
   /* ---------------------------------------------------------- layered portrait: assembles itself */
@@ -106,59 +105,17 @@
     return tl;
   }
 
-  /* ---------------------------------------------------------- nav */
-  const nav = $('#nav');
-  const glow = $('.nav__glow');
-  const navLinks = $$('.nav__link');
-  const sections = ['home', 'about', 'services', 'projects', 'contact'].map(id => document.getElementById(id));
-  let current = '';
-
-  const setActive = id => {
-    if (id === current) return;
-    current = id;
-    navLinks.forEach(a => a.classList.toggle('is-active', a.dataset.nav === id));
-    const link = navLinks.find(a => a.dataset.nav === id);
-    if (link) { glow.style.left = link.offsetLeft + 'px'; glow.style.width = link.offsetWidth + 'px'; }
-    else glow.style.width = '0px';
-  };
-  let lastY = 0;
-  const onScroll = () => {
-    const y = window.scrollY;
-    const mark = innerHeight * .4;
-    let id = 'home';
-    sections.forEach(s => { if (s && s.getBoundingClientRect().top < mark) id = s.id; });
-    setActive(id);
-    if (!menu.classList.contains('is-open')) nav.classList.toggle('is-hidden', y > lastY && y > 300);
-    lastY = y;
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { const c = current; current = ''; setActive(c); });
-  requestAnimationFrame(() => setActive('home'));
-
-  // mobile menu
-  const burger = $('#burger');
-  const menu = $('#menu');
-  const toggleMenu = open => {
-    menu.classList.toggle('is-open', open);
-    menu.setAttribute('aria-hidden', String(!open));
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (open) { lenis && lenis.stop(); nav.classList.remove('is-hidden'); }
-    else lenis && lenis.start();
-  };
-  burger.addEventListener('click', () => toggleMenu(!menu.classList.contains('is-open')));
-
+  /* ---------------------------------------------------------- in-page links */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const target = $(a.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
-    if (menu.classList.contains('is-open')) { toggleMenu(false); setTimeout(() => scrollTo(target), 350); }
-    else scrollTo(target);
+    scrollTo(target);
   });
 
-  /* ---------------------------------------------------------- cursor, trail, magnetic */
+  /* ---------------------------------------------------------- cursor, trail */
   if (finePointer && !reduced) {
     document.body.classList.add('has-cursor');
     const cur = $('.cursor'), dot = $('.cursor__dot'), ring = $('.cursor__ring');
@@ -196,20 +153,6 @@
       ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => s.remove();
     }
 
-    $$('.magnetic').forEach(el => {
-      el.addEventListener('pointermove', e => {
-        const r = el.getBoundingClientRect();
-        const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-        el.style.transform = `translate(${x * .22}px, ${y * .3}px)`;
-        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-      });
-      el.addEventListener('pointerleave', () => {
-        el.style.transition = 'transform .8s cubic-bezier(.22,1,.36,1)';
-        el.style.transform = '';
-        setTimeout(() => { el.style.transition = ''; }, 800);
-      });
-    });
 
     // portrait layers drift at different depths with the pointer
     ['.hero', '.about'].forEach(sel => {
@@ -559,7 +502,6 @@
     if (e.key !== 'Escape') return;
     if (panel.classList.contains('is-open')) closeProject();
     else if (indexEl.classList.contains('is-open')) toggleIndex(false);
-    else if (menu.classList.contains('is-open')) toggleMenu(false);
   });
 
   /* ---------------------------------------------------------- contact form */
