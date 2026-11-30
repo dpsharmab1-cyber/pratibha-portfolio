@@ -178,14 +178,14 @@
     const resize = () => {
       dpr = Math.min(devicePixelRatio || 1, 2);
       w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr;
-      const n = innerWidth < 760 ? 22 : 46;
+      const n = innerWidth < 760 ? 7 : 14;
       motes = Array.from({ length: n }, () => make(true));
     };
     const make = anywhere => ({
       x: Math.random() * w, y: anywhere ? Math.random() * h : h + 20,
       r: (.6 + Math.random() * 1.8) * dpr, vy: -(.08 + Math.random() * .3) * dpr,
       ph: Math.random() * Math.PI * 2, sp: .004 + Math.random() * .01,
-      red: Math.random() < .16, a: .2 + Math.random() * .5
+      red: Math.random() < .16, a: .15 + Math.random() * .35
     });
     let running = true;
     document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
