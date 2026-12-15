@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Social media posters, ads and banners">
+<title>Social media posters, ads and banners</title>
+<defs>
+  <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FCE597" stop-opacity=".95"/><stop offset=".55" stop-color="#FAD663" stop-opacity=".35"/><stop offset="1" stop-color="#FAD663" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F8DC86"/><stop offset=".55" stop-color="#E2B33C"/><stop offset="1" stop-color="#B8892E"/>
+  </linearGradient>
+  <pattern id="dots1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+    <circle cx="1.6" cy="1.6" r="1.05" fill="#B8892E" fill-opacity=".55"/>
+  </pattern>
+  <pattern id="inkdots1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+    <circle cx="1.4" cy="1.4" r=".8" fill="#1E1A14" fill-opacity=".22"/>
+  </pattern>
+</defs>
+<circle cx="200" cy="200" r="190" fill="url(#glow1)"/>
+<ellipse cx="200" cy="352" rx="120" ry="12" fill="#1E1A14" fill-opacity=".10"/>
+<g fill="none" stroke="#1E1A14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+
+  <g transform="rotate(-9 130 190)">
+    <rect x="62" y="92" width="130" height="180" rx="8" fill="#FFFDF6"/>
+    <rect x="62" y="92" width="130" height="180" rx="8" fill="url(#inkdots1)"/>
+    <circle cx="127" cy="150" r="34" fill="url(#gold1)"/><circle cx="127" cy="150" r="34" fill="url(#dots1)" stroke="none"/>
+    <line x1="80" y1="208" x2="174" y2="208" stroke-width="6"/><line x1="80" y1="226" x2="150" y2="226"/><line x1="80" y1="242" x2="160" y2="242"/>
+    <rect x="80" y="252" width="44" height="12" rx="6" fill="#C9252C" stroke="none"/>
+  </g>
+  <g transform="rotate(5 270 120)">
+    <rect x="196" y="78" width="150" height="70" rx="8" fill="#1E1A14" stroke="none"/>
+    <line x1="214" y1="102" x2="284" y2="102" stroke="#F3D58C" stroke-width="6"/><line x1="214" y1="122" x2="262" y2="122" stroke="#F3D58C" stroke-width="3"/>
+    <path d="M320 96 L323.52 108.48 L336 112 L323.52 115.52 L320 128 L316.48 115.52 L304 112 L316.48 108.48Z" fill="#E2B33C"/>
+  </g>
+  <g transform="rotate(8 268 250)">
+    <rect x="214" y="160" width="108" height="186" rx="18" fill="#FFFDF6"/>
+    <rect x="226" y="184" width="84" height="84" rx="6" fill="url(#gold1)"/><rect x="226" y="184" width="84" height="84" rx="6" fill="url(#dots1)" stroke="none"/>
+    <path d="M268 240 c-14 -10 -22 -18 -22 -28 a11 11 0 0 1 22 -4 a11 11 0 0 1 22 4 c0 10 -8 18 -22 28z" fill="#C9252C" stroke="none"/>
+    <line x1="230" y1="286" x2="300" y2="286"/><line x1="230" y1="302" x2="282" y2="302"/>
+    <line x1="252" y1="172" x2="284" y2="172" stroke-width="4"/>
+  </g>
+  <path d="M70 58 L72.64 67.36 L82 70 L72.64 72.64 L70 82 L67.36 72.64 L58 70 L67.36 67.36Z" fill="#B8892E"/><path d="M352 200 L354.2 207.8 L362 210 L354.2 212.2 L352 220 L349.8 212.2 L342 210 L349.8 207.8Z" fill="#C9252C"/>
+
+</g>
+</svg>

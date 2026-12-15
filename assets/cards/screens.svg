@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Screens — finished app and web screens">
+<title>Screens — finished app and web screens</title>
+<defs>
+  <radialGradient id="glow5" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FCE597" stop-opacity=".95"/><stop offset=".55" stop-color="#FAD663" stop-opacity=".35"/><stop offset="1" stop-color="#FAD663" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="gold5" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F8DC86"/><stop offset=".55" stop-color="#E2B33C"/><stop offset="1" stop-color="#B8892E"/>
+  </linearGradient>
+  <pattern id="dots5" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+    <circle cx="1.6" cy="1.6" r="1.05" fill="#B8892E" fill-opacity=".55"/>
+  </pattern>
+  <pattern id="inkdots5" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+    <circle cx="1.4" cy="1.4" r=".8" fill="#1E1A14" fill-opacity=".22"/>
+  </pattern>
+</defs>
+<circle cx="200" cy="200" r="190" fill="url(#glow5)"/>
+<ellipse cx="200" cy="352" rx="120" ry="12" fill="#1E1A14" fill-opacity=".10"/>
+<g fill="none" stroke="#1E1A14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+
+  <rect x="66" y="96" width="232" height="148" rx="10" fill="#1E1A14"/>
+  <rect x="78" y="108" width="208" height="124" rx="4" fill="#FFFDF6" stroke="none"/>
+  <rect x="78" y="108" width="208" height="46" rx="4" fill="url(#gold5)" stroke="none"/><rect x="78" y="108" width="208" height="46" fill="url(#dots5)" stroke="none"/>
+  <line x1="94" y1="174" x2="190" y2="174" stroke-width="5"/><line x1="94" y1="192" x2="170" y2="192" stroke-width="2.4"/>
+  <rect x="94" y="204" width="44" height="14" rx="7" fill="#C9252C" stroke="none"/>
+  <path d="M44 244 h276 l-14 22 h-248z" fill="#FFFDF6"/>
+  <rect x="246" y="156" width="104" height="146" rx="12" fill="#FFFDF6"/>
+  <rect x="256" y="168" width="84" height="52" rx="4" fill="url(#gold5)" stroke="none"/>
+  <line x1="258" y1="236" x2="324" y2="236" stroke-width="4"/><line x1="258" y1="252" x2="312" y2="252" stroke-width="2.4"/>
+  <rect x="258" y="266" width="34" height="22" rx="4" fill="url(#inkdots5)"/><rect x="300" y="266" width="34" height="22" rx="4" fill="url(#inkdots5)"/>
+  <rect x="168" y="214" width="66" height="128" rx="14" fill="#1E1A14"/>
+  <rect x="176" y="230" width="50" height="98" rx="6" fill="#FFFDF6" stroke="none"/>
+  <circle cx="201" cy="262" r="16" fill="url(#gold5)" stroke="none"/><circle cx="201" cy="262" r="16" fill="url(#dots5)" stroke="none"/>
+  <line x1="184" y1="292" x2="218" y2="292" stroke-width="3"/><line x1="184" y1="304" x2="208" y2="304" stroke-width="2"/>
+  <rect x="190" y="314" width="22" height="7" rx="3.5" fill="#C9252C" stroke="none"/>
+  <path d="M70 57 L72.86 67.14 L83 70 L72.86 72.86 L70 83 L67.14 72.86 L57 70 L67.14 67.14Z" fill="#E2B33C"/><path d="M342 108 L344.2 115.8 L352 118 L344.2 120.2 L342 128 L339.8 120.2 L332 118 L339.8 115.8Z" fill="#C9252C"/>
+
+</g>
+</svg>

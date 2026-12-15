@@ -4,7 +4,7 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const IMG = n => `assets/img/${n}.webp`;
+  const IMG = n => n.includes('/') ? n : `assets/img/${n}.webp`;
   const pad = n => String(n).padStart(2, '0');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -276,7 +276,7 @@
       const s = document.createElement('i');
       s.className = 'spark-trail';
       s.style.left = x + 'px'; s.style.top = y + 'px';
-      s.style.color = Math.random() < .35 ? '#C9252C' : '#8E8A83';
+      s.style.color = Math.random() < .3 ? '#C9252C' : (Math.random() < .5 ? '#E2B33C' : '#B8892E');
       const size = 6 + Math.random() * 9;
       s.style.width = s.style.height = size + 'px';
       document.body.appendChild(s);
@@ -420,6 +420,8 @@
   const labelsEl = $('#workLabels');
   const fanIndex = $('#fanIndex');
   const N = PROJECTS.length;
+  labelsEl.style.setProperty('--n', N);
+  const fanTotal = $('#fanTotal'); if (fanTotal) fanTotal.textContent = pad(N);
 
   const cardHTML = (p, i) => `
     <div class="card__face">
