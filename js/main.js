@@ -1,4 +1,4 @@
-/* Pratibha Devi — Portfolio 2026 · interactions & motion */
+/* Pratibha Devi — Portfolio 2027 · interactions & motion */
 (() => {
   'use strict';
 
@@ -12,6 +12,9 @@
   const PROJECTS = window.PROJECTS || [];
 
   if (hasGsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+  // review aid: ?slow=4 plays every animation 4× slower
+  const SLOW = +new URLSearchParams(location.search).get('slow') || 1;
+  if (hasGsap && SLOW !== 1) gsap.globalTimeline.timeScale(1 / SLOW);
 
   /* ---------------------------------------------------------- smooth scroll */
   let lenis = null;
@@ -34,56 +37,202 @@
     else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  /* ---------------------------------------------------------- loader */
-  const loader = $('#loader');
-  const countEl = $('#loaderCount');
-  let loaded = false, loadedAt = 0, exited = false;
-  const start = performance.now();
-  const MIN = 1600;
-  const markLoaded = () => { if (!loaded) { loaded = true; loadedAt = performance.now(); } };
-  window.addEventListener('load', markLoaded);
-  setTimeout(markLoaded, 4500);
-  setTimeout(() => exitLoader(), 7000); // never trap anyone behind the loader
+  /* ---------------------------------------------------------- landing: the pupil and the girl
+     A huge soft iris fills the screen (assets/iris/iris.js); its hole opens like a shutter and,
+     from another world behind it, a girl peeks through: one big eye. Scrolling surprises her,
+     then the hole swallows the screen, the iris melts away and she settles on the right in a
+     warm glow. She waves, pokes toward the left — "Portfolio" writes itself in, 2027, a red line,
+     the subtitle — and then she smiles and goes back to her normal self. */
+  const root = document.documentElement;
+  document.body.classList.remove('is-loading');
+  lenis && lenis.start();
 
-  // time-based (not frame-based) so a throttled tab still finishes
-  const tickLoader = () => {
-    if (exited) return;
-    const now = performance.now(), t = now - start;
-    let pct = 92 * (1 - Math.exp(-t / 900));
-    if (loaded) pct += (100 - pct) * Math.min(1, (now - Math.max(loadedAt, start + MIN - 500)) / 500);
-    pct = Math.max(0, Math.min(100, pct));
-    countEl.textContent = Math.round(pct);
-    if (loaded && t >= MIN && pct >= 99.5) { countEl.textContent = 100; exitLoader(); }
-    else setTimeout(tickLoader, 30);
+  const hero = $('.hero');
+  const irisCanvas = $('#iris');
+  let iris = null;
+  if (irisCanvas && window.Iris) {
+    try { iris = Iris.mount(irisCanvas, { open: 0, fade: reduced ? 0 : 1, quality: .9 }); }
+    catch (err) { irisCanvas.classList.add('iris--fallback'); }
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = t => Math.min(1, Math.max(0, t));
+  const ease3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeIn = t => t * t * t;
+
+  // each pose: where its eyes sit in the artwork (midpoint, distance) so every pose lines up on the face
+  const POSE = {
+    base:      { el: $('.girl__base'),      eye: [905, 645], d: 350 },
+    blink:     { el: $('.girl__blink'),     eye: [905, 645], d: 350 },
+    surprised: { el: $('.girl__surprised'), eye: [905, 650], d: 344 },
+    wave:      { el: $('.girl__wave'),      eye: [895, 710], d: 290, hand: $('.girl__wave .girl__hand') },
+    point:     { el: $('.girl__point'),     eye: [892, 710], d: 285, hand: $('.girl__point .girl__hand') }
   };
-  tickLoader();
+  const glow = $('.hero__glow');
+  const S = { intro: reduced ? 1 : 0, p: reduced ? 1 : 0 };            // intro: shutter opening on load · p: scroll progress
+  const G = { surprised: 1, wave: 0, point: 0, base: 0, waveRot: 0, pokeX: 0, pokeRot: 0, nudge: 0 };  // the greeting
+  let greeting = null, greetDir = 0;
+  const LOOK = { x: 0, y: 0, blink: 0 };                             // her sneaky looking-around and blinks
+  const WORLD = { F: [0, 0], gs: 1, on: 0 };                          // where the shining glow sits
 
-  function exitLoader() {
-    if (exited) return;
-    exited = true;
-    document.body.classList.remove('is-loading');
-    if (!hasGsap || reduced) {
-      loader.remove(); lenis && lenis.start(); intro(); return;
+  /* gold glitter drifting up through the warm glow behind her */
+  const glitter = $('#glitter'), gctx = glitter && glitter.getContext('2d');
+  const motes = Array.from({ length: 70 }, () => ({ a: Math.random() * 6.283, r: Math.sqrt(Math.random()), v: .2 + Math.random() * .5, s: .6 + Math.random() * 1.6, ph: Math.random() * 6.283, sp: 1 + Math.random() * 2.5 }));
+  const sprite = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,226,140,.95)'); g.addColorStop(.45, 'rgba(255,196,60,.35)'); g.addColorStop(1, 'rgba(255,190,60,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    x.fillStyle = 'rgba(255,248,220,.9)'; x.fillRect(31, 4, 2, 56); x.fillRect(4, 31, 56, 2);
+    return c;
+  })();
+  function drawGlitter(t) {
+    if (!gctx) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = glitter.clientWidth, H = glitter.clientHeight;
+    if (glitter.width !== Math.round(W * dpr)) { glitter.width = Math.round(W * dpr); glitter.height = Math.round(H * dpr); }
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gctx.clearRect(0, 0, W, H);
+    if (WORLD.on < .01) return;
+    const R = WORLD.gs * .42;
+    for (const m of motes) {
+      const rise = ((t * m.v * .05 + m.ph) % 1);
+      const x = WORLD.F[0] + Math.cos(m.a + t * .05) * m.r * R;
+      const y = WORLD.F[1] + Math.sin(m.a) * m.r * R * .8 - rise * R * .5 + R * .25;
+      const tw = Math.pow(.5 + .5 * Math.sin(t * m.sp + m.ph), 3) * Math.sin(rise * Math.PI);
+      const sz = 6 + m.s * 9;
+      gctx.globalAlpha = WORLD.on * tw * .9;
+      gctx.drawImage(sprite, x - sz / 2, y - sz / 2, sz, sz);
     }
-    setTimeout(() => { if (loader.isConnected) { loader.remove(); lenis && lenis.start(); } }, 4000);
-    gsap.timeline({ onComplete: () => { loader.remove(); } })
-      .to('.loader__count, .loader__name', { y: -20, opacity: 0, duration: .6, ease: 'power2.in' })
-      .to('.loader__rays', { rotate: '+=120', scale: 1.4, opacity: 0, duration: 1, ease: 'power2.inOut' }, '<')
-      .to('.loader__sun', { scale: .3, duration: .6, ease: 'power3.in' }, '<.2')
-      .fromTo(loader, { clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 1.2, ease: 'expo.inOut' }, '-=.2')
-      .add(() => { lenis && lenis.start(); intro(); }, '-=.75');
+    gctx.globalAlpha = 1;
+  }
+  let nextBlink = 1.6;
+  function heroTick(time) {
+    const t = time;
+    // she peeks about: looks one way, pauses, looks the other
+    LOOK.x = .55 * Math.sin(t * .62) + .25 * Math.sin(t * 1.37 + 1.2);
+    LOOK.y = .3 * Math.sin(t * .41 + 2.1) + .12 * Math.sin(t * 1.9);
+    if (t > nextBlink) { nextBlink = t + 2.2 + Math.random() * 2.6; gsap.fromTo(LOOK, { blink: 0 }, { keyframes: { blink: [1, 1, 0] }, duration: .22, ease: 'none', overwrite: true }); }
+    render();
+    drawGlitter(t);
   }
 
-  /* ---------------------------------------------------------- hero intro */
-  function intro() {
-    if (!hasGsap || reduced) return;
-    gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .from('.hero__port span', { yPercent: 70, opacity: 0, filter: 'blur(14px)', duration: 1.6, stagger: .09 })
-      .fromTo('.hero__folio', { clipPath: 'inset(-20% 100% -40% 0)' }, { clipPath: 'inset(-20% -10% -40% 0)', duration: 2, ease: 'power2.inOut' }, '-=1.1')
-      .from('.hero__year, .hero__sub', { y: 24, opacity: 0, filter: 'blur(8px)', duration: 1.2, stagger: .12 }, '-=1.6')
-      .add(pzIntro($('.hero .pz')), 0)
-      .from('.hero .deco, .hero__beads', { scale: 0, opacity: 0, duration: 1.4, stagger: .08, ease: 'back.out(2)' }, .8)
-      .from('.hero__marquee', { yPercent: 100, duration: 1.4 }, .6)
+  function camera() {
+    const W = hero.clientWidth, H = hero.clientHeight, vmin = Math.min(W, H);
+    const phone = W <= 760;
+    const peekE = .46 * vmin;
+    const fin = phone ? { F: [.63 * W, .62 * H], E: .094 * H } : { F: [.735 * W, .37 * H], E: .158 * H };
+    return { W, H, vmin, peekE, fin };
+  }
+
+  function render() {
+    const c = camera();
+    const o = clamp01(S.p / .6);                                       // 0 → .6 : the hole opens and swallows the screen
+    const surprise = ease3(clamp01(o / .14));                          // …and right as it starts, she's surprised
+    const oe = ease3(o);                                               // she slides slowly to the right as it opens
+    const peek = 1 - clamp01(o / .25);
+
+    // the face camera: from one huge eye in the hole → her whole self on the right
+    const E0 = c.peekE * (1 + .14 * surprise);
+    const E = Math.exp(lerp(Math.log(E0), Math.log(c.fin.E), oe));
+    const F0 = [c.W / 2 + E0 / 2 + LOOK.x * .2 * E0 * peek, c.H / 2 + LOOK.y * .12 * E0 * peek];   // her eye peeks through the hole
+    const F = [lerp(F0[0], c.fin.F[0], oe), lerp(F0[1], c.fin.F[1], oe)];
+    F[0] -= G.nudge * E * .25;
+
+    // which pose shows
+    const greet = greeting && greeting.progress() > 0;
+    const op = greet
+      ? { base: G.base, surprised: G.surprised, wave: G.wave, point: G.point }
+      : { base: 1 - surprise, surprised: surprise, wave: 0, point: 0 };
+    op.blink = op.base * LOOK.blink; op.base *= 1 - LOOK.blink;          // she blinks whenever she's her normal self
+    for (const k in POSE) {
+      const P = POSE[k]; if (!P.el) continue;
+      const s = E / P.d;
+      P.el.style.transform = `translate3d(${(F[0] - P.eye[0] * s).toFixed(2)}px, ${(F[1] - P.eye[1] * s).toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
+      P.el.style.opacity = op[k].toFixed(3);
+      P.el.style.visibility = op[k] > .001 ? 'visible' : 'hidden';
+    }
+    if (POSE.wave.hand) POSE.wave.hand.style.transform = `rotate(${G.waveRot.toFixed(2)}deg)`;
+    if (POSE.point.hand) POSE.point.hand.style.transform = `translate(${G.pokeX.toFixed(1)}px, ${(G.pokeX * -.55).toFixed(1)}px) rotate(${G.pokeRot.toFixed(2)}deg)`;
+
+    // the warm world glow follows her
+    const gs = Math.max(c.W, c.H) * lerp(.9, 1.15, oe);
+    glow.style.transform = `translate3d(${(F[0] - 50).toFixed(1)}px, ${(F[1] + E * .9 - 50).toFixed(1)}px, 0) scale(${(gs / 100).toFixed(3)})`;
+    glow.style.opacity = lerp(.85, 1, oe).toFixed(3);
+    WORLD.F = [F[0], F[1] + E * .9]; WORLD.gs = gs; WORLD.on = clamp01((o - .3) / .5);
+
+    // the iris: shutter opens on load, then opens wide and melts away
+    if (iris && iris.ok) {
+      const peekOpen = (c.W <= 760 ? .38 : .31) * (1 + .1 * surprise);
+      const zoom = 1 + 1.9 * o * o;
+      const corner = Math.hypot(c.W, c.H) / c.vmin;                    // screen corner, in half-screen units
+      const open = lerp(peekOpen * S.intro, corner * 1.2, Math.pow(o, 2.2)) / zoom;
+      const fade = reduced ? 0 : clamp01(1 - (o - .7) / .3) * clamp01(S.intro * 4);
+      iris.set({ open, zoom, fade });                  // the lines stretch out to the corners and vanish
+      hero.classList.toggle('is-dark', fade > .4 && open * zoom < corner * .8);   // light words while the gold covers the corners
+    }
+  }
+  addEventListener('resize', render);
+  render();
+
+  // "Portfolio" is written in one letter at a time
+  const title = $('.hero__title');
+  if (title && hasGsap) title.innerHTML = [...title.textContent.trim()].map(ch => `<span class="ch">${ch}</span>`).join('');
+
+  function buildGreeting() {
+    const tl = gsap.timeline({ paused: true, onUpdate: render, defaults: { ease: 'power2.inOut' } });
+    const chars = $$('.hero__title .ch');
+    tl.set(G, { surprised: 1, wave: 0, point: 0, base: 0 }, 0)
+      // she waves
+      .to(G, { surprised: 0, wave: 1, duration: .32 }, 0)
+      .to(G, { keyframes: { waveRot: [0, -13, 7, -12, 6, -9, 3, 0] }, duration: 1.9, ease: 'none' }, .1)
+      // and pokes toward the left
+      .to(G, { wave: 0, point: 1, duration: .28 }, 2.05)
+      .to(G, { keyframes: { pokeX: [0, -26, 0, -22, 0], pokeRot: [0, -5, 0, -4, 0], nudge: [0, .25, 0, .2, 0] }, duration: .9, ease: 'none' }, 2.3)
+      // "Portfolio" writes itself in
+      .fromTo(chars, { opacity: 0, clipPath: 'inset(-40% 100% -40% -30%)', y: 10, filter: 'blur(6px)' },
+                     { opacity: 1, clipPath: 'inset(-40% -40% -40% -30%)', y: 0, filter: 'blur(0px)', duration: .55, stagger: .12, ease: 'power2.out' }, 2.5)
+      .fromTo('.hero__year', { opacity: 0, letterSpacing: '1.2em' }, { opacity: 1, letterSpacing: '.42em', duration: 1.4, ease: 'expo.out' }, 2.9)
+      // the red line arrives with a little spark of magic running along it
+      .fromTo('.hero__rule', { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%', duration: 1, ease: 'power2.inOut' }, 3.6)
+      .fromTo('.hero__spark', { left: '0%' }, { left: '100%', duration: 1, ease: 'power2.inOut' }, 3.6)
+      .fromTo('.hero__spark', { opacity: 0, scale: .4 }, { keyframes: { opacity: [1, 1, 0], scale: [1.2, 1, .2] }, duration: 1.3, ease: 'none' }, 3.6)
+      .fromTo('.hero__sub', { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 1.6, ease: 'power3.out' }, 4.0)
+      // then she smiles and is her normal self again
+      .to(G, { point: 0, base: 1, duration: .6 }, 4.3);
+    return tl;
+  }
+
+  function heroIntro() {
+    gsap.set(['.hero__year', '.hero__sub'], { opacity: 0 });
+    gsap.set('.hero__title .ch', { opacity: 0 });
+    gsap.set('.hero__rule', { backgroundSize: '0% 100%' });
+    gsap.timeline()
+      .fromTo('.hero__top > *', { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 1.4, stagger: .12, ease: 'expo.out' }, .3)
+      .to(S, { intro: 1, duration: 2.4, ease: 'expo.inOut', onUpdate: render }, .2)          // the shutter opens
+      .fromTo('.hero__scroll', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 2.2);
+  }
+
+  if (hasGsap && !reduced) {
+    heroIntro();
+    greeting = buildGreeting();
+    gsap.ticker.add(heroTick);
+    if (/[?&]debug\b/.test(location.search)) window.__hero = { greeting, S, G, render };
+    if (window.ScrollTrigger) {
+      ScrollTrigger.create({
+        trigger: hero, start: 'top top', end: '+=240%', pin: true, scrub: 1, anticipatePin: 1,
+        onUpdate: st => {
+          S.p = st.progress; render();
+          gsap.to('.hero__scroll', { opacity: S.p > .02 ? 0 : 1, duration: .4, overwrite: true });
+          if (S.p > .48 && greetDir !== 1) { greetDir = 1; greeting.timeScale(1).play(); }          // she waves as the last lines vanish
+          else if (S.p < .42 && greetDir === 1) { greetDir = 0; greeting.timeScale(2.6).reverse(); }
+        }
+      });
+    }
+  } else {
+    // reduced motion / no GSAP: her normal self on the right, the words already there
+    S.intro = 1; S.p = 1;
+    G.surprised = 0; G.base = 1;
+    greeting = { progress: () => 1 };
+    render();
   }
 
   /* ---------------------------------------------------------- layered portrait: assembles itself */
@@ -117,27 +266,12 @@
 
   /* ---------------------------------------------------------- cursor, trail */
   if (finePointer && !reduced) {
-    document.body.classList.add('has-cursor');
-    const cur = $('.cursor'), dot = $('.cursor__dot'), ring = $('.cursor__ring');
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, lastSpark = 0, sx = 0, sy = 0;
+    // sparkle trail: red/grey sparkles fall behind the pointer (kept from the 2026 site, on top of the iris cursor)
+    let lastSpark = 0, sx = 0, sy = 0;
     addEventListener('pointermove', e => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = `translate(${mx}px, ${my}px)`;
-      const now = performance.now();
-      if (now - lastSpark > 60 && Math.hypot(mx - sx, my - sy) > 34) { lastSpark = now; sx = mx; sy = my; spark(mx, my); }
+      const x = e.clientX, y = e.clientY, now = performance.now();
+      if (now - lastSpark > 60 && Math.hypot(x - sx, y - sy) > 34) { lastSpark = now; sx = x; sy = y; spark(x, y); }
     }, { passive: true });
-    const loop = () => {
-      rx += (mx - rx) * .16; ry += (my - ry) * .16;
-      ring.style.transform = `translate(${rx}px, ${ry}px)`;
-      requestAnimationFrame(loop);
-    };
-    loop();
-    document.addEventListener('pointerover', e => {
-      const t = e.target;
-      cur.classList.toggle('is-open', !!t.closest('.card.is-active'));
-      cur.classList.toggle('is-hover', !!t.closest('a, button, .card, .chip, .work__labels li, input, textarea'));
-    });
-
     function spark(x, y) {
       const s = document.createElement('i');
       s.className = 'spark-trail';
@@ -153,9 +287,8 @@
       ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => s.remove();
     }
 
-
     // portrait layers drift at different depths with the pointer
-    ['.hero', '.about'].forEach(sel => {
+    ['.about'].forEach(sel => {
       const sec = $(sel), pz = sec && $('.pz', sec);
       if (!pz) return;
       sec.addEventListener('pointermove', e => {
